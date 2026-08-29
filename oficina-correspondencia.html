@@ -1,0 +1,843 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina de Correspondencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+  :root{
+    --bg:#EFEAD9;
+    --surface:#FBF8EE;
+    --surface-2:#F3EEDD;
+    --ink:#1E2A42;
+    --muted:#6B6650;
+    --kraft:#B9853F;
+    --kraft-strong:#8F6224;
+    --stamp-red:#A63A2E;
+    --stamp-green:#3C6E4A;
+    --line:#C9BE9C;
+    --shadow:rgba(30,42,66,0.14);
+    --font-display:'Zilla Slab',Georgia,'Iowan Old Style',serif;
+    --font-body:'Public Sans',-apple-system,'Segoe UI',system-ui,sans-serif;
+    --font-mono:'Courier Prime','Courier New',ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141A29;
+      --surface:#1B2338;
+      --surface-2:#212B44;
+      --ink:#EDE7D5;
+      --muted:#A79F86;
+      --kraft:#D9A659;
+      --kraft-strong:#F0C27E;
+      --stamp-red:#E06B5C;
+      --stamp-green:#6FBE8E;
+      --line:#3A4360;
+      --shadow:rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141A29;
+    --surface:#1B2338;
+    --surface-2:#212B44;
+    --ink:#EDE7D5;
+    --muted:#A79F86;
+    --kraft:#D9A659;
+    --kraft-strong:#F0C27E;
+    --stamp-red:#E06B5C;
+    --stamp-green:#6FBE8E;
+    --line:#3A4360;
+    --shadow:rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--kraft-strong);}
+  .page{max-width:1040px;margin:0 auto;padding:0 20px 80px;}
+
+  h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;color:var(--ink);}
+  .eyebrow{
+    font-family:var(--font-body);font-weight:700;font-size:.72rem;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--kraft-strong);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:56px 0 34px;
+    display:flex;flex-direction:column;gap:14px;align-items:flex-start;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-mark{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--font-mono);font-size:.78rem;color:var(--muted);
+    border:1px solid var(--line);padding:4px 10px;letter-spacing:.03em;
+  }
+  .hero h1{font-size:clamp(2.1rem,5vw,3rem);font-weight:700;line-height:1.05;}
+  .hero p{max-width:62ch;color:var(--muted);font-size:1.05rem;margin:0;}
+  .hero-stamp{
+    align-self:flex-end;margin-top:-8px;
+    font-family:var(--font-mono);font-weight:700;font-size:.85rem;
+    color:var(--stamp-red);border:3px double var(--stamp-red);
+    padding:6px 14px;transform:rotate(-4deg);letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+
+  /* ---------- Score ledger ---------- */
+  .ledger{
+    margin:26px 0 8px;
+    background:var(--surface);border:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:0;
+  }
+  .ledger-cell{
+    flex:1 1 140px;padding:14px 18px;border-right:1px solid var(--line);
+  }
+  .ledger-cell:last-child{border-right:none;}
+  .ledger-label{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .ledger-value{font-family:var(--font-mono);font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums;margin-top:3px;}
+  .ledger-reset{
+    display:flex;align-items:center;justify-content:center;padding:10px 16px;
+  }
+  .reset-btn{
+    font-family:var(--font-body);font-size:.78rem;font-weight:600;color:var(--muted);
+    background:none;border:1px solid var(--line);padding:8px 12px;cursor:pointer;
+    letter-spacing:.02em;
+  }
+  .reset-btn:hover{border-color:var(--stamp-red);color:var(--stamp-red);}
+  .reset-btn:focus-visible, button:focus-visible, .option:focus-visible, details summary:focus-visible{
+    outline:2px solid var(--kraft-strong);outline-offset:2px;
+  }
+  .reset-btn[data-armed="true"]{border-color:var(--stamp-red);color:var(--stamp-red);}
+
+  /* ---------- Section headings ---------- */
+  section{margin-top:56px;}
+  .section-head{margin-bottom:20px;max-width:66ch;}
+  .section-head h2{font-size:1.6rem;font-weight:600;margin-top:6px;}
+  .section-head p{color:var(--muted);margin:8px 0 0;}
+
+  /* ---------- Flow reference (details tabs) ---------- */
+  .flow-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;
+  }
+  .flow-tab{
+    background:var(--surface);border:1px solid var(--line);
+  }
+  .flow-tab summary{
+    list-style:none;cursor:pointer;padding:14px 14px 12px;
+    display:flex;align-items:flex-start;gap:10px;
+  }
+  .flow-tab summary::-webkit-details-marker{display:none;}
+  .flow-num{
+    font-family:var(--font-mono);font-weight:700;font-size:.78rem;color:var(--kraft-strong);
+    border:1px solid var(--kraft);width:22px;height:22px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .flow-icon{flex:none;color:var(--kraft-strong);margin-top:1px;}
+  .flow-title{font-family:var(--font-display);font-weight:600;font-size:1.02rem;}
+  .flow-tab[open] summary .flow-title{color:var(--kraft-strong);}
+  .flow-body{padding:0 14px 16px 46px;}
+  .flow-body p{margin:0 0 10px;color:var(--ink);font-size:.94rem;}
+  .flow-formats{display:flex;flex-wrap:wrap;gap:6px;}
+  .fmt-chip{
+    font-family:var(--font-mono);font-size:.72rem;background:var(--surface-2);
+    border:1px solid var(--line);padding:3px 8px;color:var(--muted);
+  }
+
+  /* ---------- Case grid ---------- */
+  .case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;}
+  .case-card{
+    position:relative;background:var(--surface);border:1px solid var(--line);
+    padding:22px 18px 18px;cursor:pointer;text-align:left;font-family:var(--font-body);
+    color:var(--ink);transition:transform .15s ease, box-shadow .15s ease;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .case-card::before{
+    content:attr(data-exp);
+    position:absolute;top:-11px;left:16px;
+    background:var(--kraft);color:#fff;font-family:var(--font-mono);
+    font-size:.68rem;font-weight:700;padding:3px 9px;letter-spacing:.03em;
+    box-shadow:0 1px 0 var(--shadow);
+  }
+  .case-card:hover{transform:translateY(-3px);box-shadow:0 10px 20px var(--shadow);}
+  .case-type{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--kraft-strong);font-weight:700;}
+  .case-asunto{font-family:var(--font-display);font-weight:600;font-size:1.08rem;line-height:1.25;}
+  .case-remitente{color:var(--muted);font-size:.86rem;}
+  .case-status{
+    margin-top:auto;font-family:var(--font-mono);font-size:.74rem;
+    padding-top:10px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;align-items:center;color:var(--muted);
+  }
+  .case-status[data-state="done"]{color:var(--stamp-green);}
+  .case-status[data-state="progress"]{color:var(--kraft-strong);}
+
+  /* ---------- Workspace ---------- */
+  .workspace{margin-top:30px;}
+  .back-link{
+    background:none;border:none;font-family:var(--font-body);font-weight:600;
+    color:var(--muted);cursor:pointer;padding:0;font-size:.85rem;margin-bottom:16px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .back-link:hover{color:var(--kraft-strong);}
+
+  .facsimile{
+    background:var(--surface);border:1px solid var(--line);padding:22px 24px;
+    position:relative;margin-bottom:24px;
+  }
+  .facsimile::before{
+    content:"";position:absolute;top:0;left:24px;right:24px;height:4px;
+    background:repeating-linear-gradient(90deg,var(--kraft) 0 8px, transparent 8px 14px);
+  }
+  .facsimile-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px;}
+  .facsimile-type{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--kraft-strong);font-weight:700;}
+  .facsimile-asunto{font-family:var(--font-display);font-size:1.3rem;font-weight:600;margin-top:4px;}
+  .facsimile-radicado{
+    font-family:var(--font-mono);font-size:.78rem;color:var(--muted);
+    border:1px solid var(--line);padding:6px 10px;text-align:right;white-space:nowrap;
+  }
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 24px;margin-top:14px;}
+  .field{display:flex;gap:8px;font-size:.92rem;align-items:baseline;}
+  .field dt{flex:none;color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;}
+  .field dd{margin:0;font-family:var(--font-mono);}
+  .facsimile-desc{margin:16px 0 0;color:var(--ink);font-size:.95rem;max-width:70ch;}
+
+  /* ---------- Stepper ---------- */
+  .stepper{display:flex;flex-direction:column;}
+  .stage-row{display:grid;grid-template-columns:34px 1fr;gap:16px;position:relative;}
+  .stage-rail{display:flex;flex-direction:column;align-items:center;}
+  .stage-node{
+    width:30px;height:30px;border:2px solid var(--line);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex:none;
+    font-family:var(--font-mono);font-size:.78rem;font-weight:700;color:var(--muted);
+    background:var(--bg);
+  }
+  .stage-connector{flex:1;width:2px;background:var(--line);min-height:14px;}
+  .stage-row:last-child .stage-connector{display:none;}
+  .stage-row[data-state="current"] .stage-node{border-color:var(--kraft);color:var(--kraft-strong);background:var(--surface);}
+  .stage-row[data-state="correct"] .stage-node{border-color:var(--stamp-green);background:var(--stamp-green);color:#fff;}
+  .stage-row[data-state="incorrect"] .stage-node{border-color:var(--stamp-red);background:var(--stamp-red);color:#fff;}
+  .stage-row[data-state="locked"] .stage-node{border-style:dashed;}
+  .stage-content{padding-bottom:26px;}
+  .stage-title{font-family:var(--font-display);font-weight:600;font-size:1.12rem;display:flex;align-items:center;gap:10px;}
+  .stage-fmt{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-top:2px;}
+
+  .stage-row[data-state="locked"] .stage-content{opacity:.5;}
+  .locked-note{font-size:.86rem;color:var(--muted);margin-top:6px;font-style:italic;}
+
+  .question{
+    background:var(--surface);border:1px solid var(--line);padding:16px 18px;margin-top:10px;
+  }
+  .question p.prompt{margin:0 0 4px;font-size:.98rem;}
+  .question .hint{font-size:.78rem;color:var(--muted);margin:0 0 12px;}
+  .options{display:flex;flex-direction:column;gap:8px;}
+  .option{
+    text-align:left;background:var(--bg);border:1px solid var(--line);padding:10px 12px;
+    font-family:var(--font-body);font-size:.92rem;color:var(--ink);cursor:pointer;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .option:hover:not(:disabled){border-color:var(--kraft);}
+  .option:disabled{cursor:default;}
+  .option-mark{
+    flex:none;width:16px;height:16px;border:1.5px solid var(--muted);border-radius:50%;margin-top:2px;
+  }
+  .option[data-picked="true"] .option-mark{border-color:var(--kraft-strong);background:var(--kraft-strong);}
+
+  .feedback{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);}
+  .stamp{
+    display:inline-block;font-family:var(--font-mono);font-weight:700;font-size:.82rem;
+    letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border:3px double;
+    transform:rotate(-5deg) scale(.6);opacity:0;
+    animation:stampIn .28s ease-out forwards;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stamp{animation:none;transform:rotate(-3deg);opacity:1;}
+  }
+  @keyframes stampIn{to{transform:rotate(-5deg) scale(1);opacity:1;}}
+  .stamp.ok{color:var(--stamp-green);border-color:var(--stamp-green);}
+  .stamp.no{color:var(--stamp-red);border-color:var(--stamp-red);}
+  .feedback p.explain{margin:12px 0 0;font-size:.92rem;color:var(--ink);}
+  .feedback .fmt-chip{margin-top:10px;display:inline-block;}
+  .continue-btn{
+    margin-top:16px;background:var(--kraft-strong);color:#fff;border:none;
+    font-family:var(--font-body);font-weight:600;font-size:.88rem;padding:10px 16px;
+    cursor:pointer;
+  }
+  .continue-btn:hover{background:var(--kraft);}
+
+  .summary-card{
+    background:var(--surface);border:1px solid var(--line);padding:24px;margin-top:8px;text-align:center;
+  }
+  .summary-card .stamp{transform:rotate(-6deg) scale(1);opacity:1;animation:none;font-size:1rem;}
+  .summary-score{font-family:var(--font-mono);font-size:2.2rem;font-weight:700;margin:10px 0;font-variant-numeric:tabular-nums;}
+  .summary-msg{color:var(--muted);max-width:50ch;margin:0 auto 18px;}
+  .summary-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .btn-secondary{
+    background:none;border:1px solid var(--line);color:var(--ink);font-family:var(--font-body);
+    font-weight:600;font-size:.86rem;padding:10px 16px;cursor:pointer;
+  }
+  .btn-secondary:hover{border-color:var(--kraft-strong);color:var(--kraft-strong);}
+
+  /* ---------- Glossary ---------- */
+  .glossary-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px 26px;}
+  .glossary-item dt{font-family:var(--font-mono);font-weight:700;font-size:.86rem;color:var(--kraft-strong);}
+  .glossary-item dd{margin:3px 0 0;font-size:.88rem;color:var(--ink);}
+
+  footer{margin-top:70px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;}
+
+  [hidden]{display:none !important;}
+</style>
+
+<div class="page">
+
+  <header class="hero">
+    <span class="hero-mark">EXP. SIMULACIÓN · GESTIÓN DOCUMENTAL</span>
+    <h1>Oficina de Correspondencia</h1>
+    <p>Practica el flujo documental completo — de la recepción a la disposición final — resolviendo expedientes reales de una oficina de radicación: qué verificar, qué formato usar y a dónde direccionar cada comunicación.</p>
+    <span class="hero-stamp">Radicado de práctica</span>
+  </header>
+
+  <div class="ledger" id="ledger">
+    <div class="ledger-cell">
+      <div class="ledger-label">Expedientes completados</div>
+      <div class="ledger-value" id="ledgerCases">0 / 6</div>
+    </div>
+    <div class="ledger-cell">
+      <div class="ledger-label">Aciertos totales</div>
+      <div class="ledger-value" id="ledgerScore">0 / 42</div>
+    </div>
+    <div class="ledger-cell">
+      <div class="ledger-label">Estado</div>
+      <div class="ledger-value" id="ledgerState" style="font-size:1rem;">Sin iniciar</div>
+    </div>
+    <div class="ledger-reset">
+      <button class="reset-btn" id="resetBtn" type="button">Reiniciar simulación</button>
+    </div>
+  </div>
+
+  <section id="flow">
+    <div class="section-head">
+      <div class="eyebrow">Referencia</div>
+      <h2>Las siete etapas del flujo documental</h2>
+      <p>Toda comunicación oficial recorre esta ruta, sin importar su tipo. Abre cada etapa para ver qué ocurre y qué formatos se usan para dejar constancia.</p>
+    </div>
+    <div class="flow-grid" id="flowGrid"></div>
+  </section>
+
+  <section id="practice">
+    <div class="section-head">
+      <div class="eyebrow">Sala de radicación</div>
+      <h2>Practica con seis expedientes</h2>
+      <p>Elige un expediente y avanza etapa por etapa. Cada decisión queda radicada: una vez elegida una opción, no se puede modificar — igual que en la vida real.</p>
+    </div>
+    <div class="case-grid" id="caseGrid"></div>
+    <div class="workspace" id="workspace" hidden></div>
+  </section>
+
+  <section id="glossary">
+    <div class="section-head">
+      <div class="eyebrow">Consulta</div>
+      <h2>Glosario de formatos de correspondencia</h2>
+      <p>Los soportes que consolidan cada etapa del proceso, de la radicación a la disposición final.</p>
+    </div>
+    <dl class="glossary-list" id="glossaryList"></dl>
+  </section>
+
+  <footer>
+    Simulación de práctica para el módulo de tramitar correspondencia. El progreso se guarda únicamente en este navegador.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Icons ---------------- */
+  function icon(name){
+    var s = 'stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+    var body = {
+      recepcion:'<path d="M4 13v6h16v-6" '+s+'/><path d="M8 11l4 4 4-4" '+s+'/><line x1="12" y1="4" x2="12" y2="15" '+s+'/>',
+      radicacion:'<circle cx="12" cy="12" r="6.2" '+s+'/><circle cx="12" cy="12" r="2.1" '+s+'/><line x1="12" y1="2.6" x2="12" y2="5" '+s+'/><line x1="12" y1="19" x2="12" y2="21.4" '+s+'/><line x1="2.6" y1="12" x2="5" y2="12" '+s+'/><line x1="19" y1="12" x2="21.4" y2="12" '+s+'/>',
+      clasificacion:'<path d="M11 3h5.5L20 6.5V12L12 20l-9-9 8-8z" '+s+'/><circle cx="15.2" cy="7.8" r="1.3" '+s+'/>',
+      distribucion:'<circle cx="5" cy="12" r="2" '+s+'/><path d="M7 12h4M11 12l6-6M11 12l6 6" '+s+'/><circle cx="19" cy="6" r="1.8" '+s+'/><circle cx="19" cy="18" r="1.8" '+s+'/>',
+      tramite:'<rect x="5" y="4" width="14" height="17" rx="0.5" '+s+'/><path d="M9 3.4h6v2.4H9z" '+s+'/><path d="M8.2 11l2.3 2.3L15.8 9" '+s+'/><line x1="8.2" y1="17" x2="15.8" y2="17" '+s+'/>',
+      respuesta:'<rect x="3" y="6" width="14" height="11" '+s+'/><path d="M3 6l7 6 7-6" '+s+'/><path d="M18 15l3.2 2.4M21.2 15L18 17.4" '+s+'/>',
+      disposicion:'<path d="M4 8h16v12H4z" '+s+'/><path d="M2.5 4.5h19v3.5h-19z" '+s+'/><line x1="10" y1="12.2" x2="14" y2="12.2" '+s+'/>'
+    };
+    return '<svg class="flow-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">'+body[name]+'</svg>';
+  }
+
+  /* ---------------- Stage reference metadata ---------------- */
+  var STAGES = [
+    { key:"recepcion", title:"Recepción",
+      desc:"Se recibe la comunicación por un canal habilitado (ventanilla, correo físico, correo electrónico institucional o plataforma web) y se verifica que cumpla los requisitos mínimos: remitente, destinatario, asunto, firma, folios y anexos.",
+      formats:["Constancia de recibido","Planilla de control de canales"] },
+    { key:"radicacion", title:"Radicación",
+      desc:"Se asigna un número consecutivo único e irrepetible, con fecha y hora exactas, que da fe legal del momento de recepción o de envío.",
+      formats:["Sello de radicado","Planilla / Libro radicador","Formato Único de Correspondencia (FUC)"] },
+    { key:"clasificacion", title:"Clasificación",
+      desc:"Se identifica a qué serie y subserie documental pertenece la comunicación, según la Tabla de Retención Documental de la entidad.",
+      formats:["Tabla de Retención Documental (TRD)","Hoja de control de series"] },
+    { key:"distribucion", title:"Distribución",
+      desc:"Se direcciona la comunicación, física o electrónicamente, a la dependencia competente para tramitarla.",
+      formats:["Planilla de distribución","Hoja de ruta","Formato de traslado por competencia"] },
+    { key:"tramite", title:"Trámite",
+      desc:"La dependencia competente gestiona el asunto dentro del término legal o interno aplicable, con seguimiento para no vencer plazos.",
+      formats:["Formato de control de términos","Hoja de trámite / seguimiento"] },
+    { key:"respuesta", title:"Respuesta",
+      desc:"Se elabora, radica y envía la comunicación de respuesta al remitente, dejando constancia del envío.",
+      formats:["Oficio / memorando de salida","Planilla de correspondencia enviada","Guía de envío"] },
+    { key:"disposicion", title:"Disposición final",
+      desc:"Según la TRD, se define el destino del expediente al vencer su tiempo de retención: conservación total, eliminación, selección o transferencia.",
+      formats:["TRD","Formato Único de Inventario Documental (FUID)","Acta de Comité de Archivo"] }
+  ];
+
+  /* ---------------- Cases ---------------- */
+  var CASES = [
+    { id:"c1", exp:"Exp. 2026-0142", tipo:"Oficio externo", canal:"Ventanilla física",
+      remitente:"Constructora Andes S.A.S.", asunto:"Solicitud de certificación de contrato de interventoría N.º 045-2024",
+      fecha:"12-08-2026", anexos:"2 folios",
+      desc:"Un tercero (empresa privada) solicita por escrito la certificación de un contrato ya finalizado, para presentarla en un proceso de licitación con otra entidad.",
+      stages:{
+        recepcion:{ q:"¿Qué debe verificar el funcionario de recepción antes de recibir este oficio?",
+          opts:[["Que el nombre del mensajero coincida con el remitente",false],["Que el documento esté firmado e incluya remitente, asunto, folios y anexos completos",true],["Que el interesado pague una tarifa de radicación",false]],
+          ex:"En recepción se verifican los requisitos mínimos —firma, remitente, destinatario, asunto, folios y anexos— antes de aceptar la comunicación. No se cobra por radicar ni se exige identificar al mensajero.", fmt:"Constancia de recibido" },
+        radicacion:{ q:"¿Qué debe llevar el sello de radicación que se estampa en este oficio?",
+          opts:[["Solo la fecha de recepción",false],["Consecutivo único, fecha y hora de recepción, folios y datos de la entidad",true],["El nombre del funcionario que dará la respuesta final",false]],
+          ex:"El sello de radicado da fe legal del momento exacto de recepción: incluye consecutivo único, fecha, hora, folios/anexos y los datos de la entidad. Aún no se sabe quién responderá.", fmt:"Sello de radicado" },
+        clasificacion:{ q:"¿Cómo se clasifica documentalmente este oficio?",
+          opts:[["Correspondencia externa — serie Contratos / Certificaciones",true],["Comunicación interna",false],["Petición, queja o reclamo",false]],
+          ex:"Proviene de un tercero externo y se relaciona con la gestión contractual, lo que define en qué serie y expediente de la TRD se ubicará.", fmt:"Tabla de Retención Documental" },
+        distribucion:{ q:"¿A qué dependencia se distribuye este oficio?",
+          opts:[["Área de Contratos / Jurídica",true],["Talento Humano",false],["Atención al ciudadano",false]],
+          ex:"Debe enrutarse al área competente para expedir la certificación: Contratos o Jurídica, según la estructura de la entidad.", fmt:"Hoja de ruta interna" },
+        tramite:{ q:"¿Cuál es el término general para responder este tipo de solicitud?",
+          opts:[["15 días hábiles",true],["2 días hábiles",false],["No tiene término definido",false]],
+          ex:"A falta de un término especial, aplica el término general de respuesta de 15 días hábiles previsto en la Ley 1755 de 2015.", fmt:"Formato de control de términos" },
+        respuesta:{ q:"¿Qué formato debe usarse para emitir la certificación solicitada?",
+          opts:[["Oficio de respuesta con radicado de salida, firmado por el funcionario competente",true],["Un correo informal sin radicar",false],["Memorando",false]],
+          ex:"La respuesta a un tercero externo se emite como oficio con su propio radicado de salida y firma; el memorando se reserva a la comunicación interna.", fmt:"Oficio de salida" },
+        disposicion:{ q:"¿Cuál es la disposición final más probable del expediente contractual, cumplido su tiempo de retención?",
+          opts:[["Conservación total, por su valor legal e histórico",true],["Eliminación inmediata",false],["Destrucción sin acta",false]],
+          ex:"Los expedientes contractuales suelen tener conservación total. Cualquier eliminación exige siempre un acta de Comité de Archivo, nunca se hace de plano.", fmt:"FUID" }
+      }
+    },
+    { id:"c2", exp:"Exp. 2026-0158", tipo:"Derecho de petición", canal:"Ventanilla física",
+      remitente:"Ciudadano — Jorge Enrique Palacios", asunto:"Solicitud de copia del expediente de licencia de construcción",
+      fecha:"14-08-2026", anexos:"1 folio",
+      desc:"Un ciudadano solicita copia del expediente completo de la licencia de construcción de su vivienda.",
+      stages:{
+        recepcion:{ q:"El ciudadano radica la petición sin firmarla. ¿Qué debe hacer recepción?",
+          opts:[["Recibirla y radicarla igual, sin objeción",false],["Solicitar que la firme en el momento, por ser requisito mínimo",true],["Rechazar la petición de forma definitiva",false]],
+          ex:"La firma es un requisito mínimo de toda comunicación. Si falta, se pide subsanarla en el acto; no se rechaza de plano la petición.", fmt:"Constancia de recibido" },
+        radicacion:{ q:"¿Qué identifica el radicado asignado a esta petición?",
+          opts:[["Un consecutivo único de entrada, propio de la vigencia",true],["El número de cédula del peticionario",false],["Un número que se repite cada mes",false]],
+          ex:"El radicado es un consecutivo único e irrepetible por vigencia, independiente de cualquier documento de identidad o de series internas.", fmt:"Planilla radicadora" },
+        clasificacion:{ q:"¿Cómo se clasifica esta comunicación?",
+          opts:[["Derecho de petición — solicitud de copias / información",true],["Queja",false],["Oficio contractual",false]],
+          ex:"Al ser una solicitud de acceso a documentos, se clasifica como derecho de petición de información, con su propio término legal.", fmt:"TRD" },
+        distribucion:{ q:"¿A qué dependencia se distribuye?",
+          opts:[["Archivo / trámites urbanísticos, custodio del expediente",true],["Recursos Humanos",false],["Prensa y comunicaciones",false]],
+          ex:"Se enruta a la dependencia que custodia el expediente de licencias, para ubicar y expedir la copia solicitada.", fmt:"Hoja de ruta interna" },
+        tramite:{ q:"¿Cuál es el término legal para resolver una solicitud de copia de documentos?",
+          opts:[["10 días hábiles",true],["15 días hábiles",false],["30 días hábiles",false]],
+          ex:"La Ley 1755 de 2015 fija 10 días hábiles para peticiones de documentos e información, distinto del término general (15) y del de consultas (30).", fmt:"Formato de control de términos" },
+        respuesta:{ q:"Si el expediente está incompleto y se necesita más tiempo, ¿qué debe hacer la entidad antes del vencimiento?",
+          opts:[["Informar motivadamente la demora y la fecha en que se resolverá, antes de vencer el plazo",true],["Guardar silencio y responder cuando se pueda",false],["Negar la petición de forma automática",false]],
+          ex:"La ley exige comunicar la prórroga, de forma motivada, antes de que venza el término inicial.", fmt:"Oficio de salida" },
+        disposicion:{ q:"¿Qué corresponde archivar como constancia de este trámite?",
+          opts:[["La petición, la respuesta y el radicado de salida, en la serie 'Derechos de petición'",true],["Nada, se destruye tras enviar la respuesta",false],["Solo el sobre en que llegó",false]],
+          ex:"El expediente completo (solicitud + respuesta + soportes) se conserva según el tiempo de retención que defina la TRD para esa serie.", fmt:"FUID" }
+      }
+    },
+    { id:"c3", exp:"Exp. 2026-0161", tipo:"Notificación judicial", canal:"Notificación de juzgado",
+      remitente:"Juzgado 5 Civil Municipal", asunto:"Acción de tutela — presunta vulneración del derecho de petición",
+      fecha:"18-08-2026", anexos:"Auto admisorio, 3 folios",
+      desc:"Un juzgado notifica a la entidad una acción de tutela instaurada por un usuario, por presunta vulneración de su derecho de petición.",
+      stages:{
+        recepcion:{ q:"Llega un oficio judicial notificando una tutela. ¿Qué debe hacer recepción de inmediato?",
+          opts:[["Radicarla con prioridad y darle manejo urgente",true],["Dejarla en la bandeja ordinaria para radicar al día siguiente",false],["Devolverla por no ir dirigida a la dependencia final",false]],
+          ex:"Las notificaciones judiciales de tutela son de trámite preferente y sumario: deben identificarse y priorizarse desde la recepción.", fmt:"Constancia de recibido" },
+        radicacion:{ q:"¿Qué dato es especialmente crítico registrar al radicar esta tutela?",
+          opts:[["La hora exacta de recepción y el término perentorio fijado por el juzgado",true],["El color del sobre en que llegó",false],["El número de radicado de la última tutela recibida",false]],
+          ex:"Como el plazo suele contarse en horas o pocos días, la hora exacta de radicación es determinante para no incurrir en desacato.", fmt:"Sello de radicado" },
+        clasificacion:{ q:"¿Cómo se clasifica este documento?",
+          opts:[["Comunicación judicial de trámite urgente/preferente",true],["Correspondencia externa ordinaria",false],["PQRS",false]],
+          ex:"Se clasifica aparte de la correspondencia ordinaria, en la serie de procesos judiciales, por su carácter urgente y sus efectos legales.", fmt:"TRD" },
+        distribucion:{ q:"¿A qué dependencia debe distribuirse de inmediato?",
+          opts:[["Oficina Jurídica, en mano propia y con acuse",true],["A la bandeja de la dependencia, para la próxima ronda de reparto",false],["Servicios generales",false]],
+          ex:"Dado el riesgo de desacato, debe entregarse personalmente y sin demora a jurídica, dejando constancia de la hora de entrega.", fmt:"Hoja de ruta interna" },
+        tramite:{ q:"¿Quién fija el término perentorio para que la entidad responda la tutela?",
+          opts:[["El juez, en el auto admisorio, normalmente 24 a 48 horas",true],["Es siempre fijo: 15 días hábiles",false],["Lo define la oficina de correspondencia",false]],
+          ex:"El término lo fija el auto admisorio del juzgado, usualmente muy corto, muy distinto del término de las peticiones ordinarias.", fmt:"Formato de control de términos" },
+        respuesta:{ q:"¿Qué debe garantizar jurídica al enviar el informe al juzgado?",
+          opts:[["Que se radique como salida y se envíe dentro del término, con las pruebas requeridas",true],["Que se envíe cuando haya disponibilidad de tiempo",false],["Que se responda solo si el usuario insiste",false]],
+          ex:"El incumplimiento del término en una tutela puede derivar en un incidente de desacato: el envío oportuno y radicado es indispensable.", fmt:"Oficio de salida" },
+        disposicion:{ q:"¿Qué disposición aplica al expediente de esta tutela una vez resuelta?",
+          opts:[["Conservación total, por su valor legal y probatorio",true],["Eliminación inmediata al archivarse el fallo",false],["No se archiva, se descarta tras responder",false]],
+          ex:"Los expedientes judiciales, incluidas las tutelas, suelen tener conservación total por su valor legal y probatorio para la entidad.", fmt:"FUID" }
+      }
+    },
+    { id:"c4", exp:"Exp. 2026-0173", tipo:"PQRS — Queja", canal:"Formulario web",
+      remitente:"Usuario — María Fernanda Ríos", asunto:"Queja por mala atención en la línea telefónica",
+      fecha:"20-08-2026", anexos:"Ninguno",
+      desc:"Un usuario radica por el formulario web una queja por la atención recibida en la línea telefónica de atención al ciudadano.",
+      stages:{
+        recepcion:{ q:"La queja llega por el formulario web de PQRS. ¿Qué debe generar el sistema al recibirla?",
+          opts:[["Un radicado y un comprobante automático para el usuario",true],["Nada, hasta que un funcionario la revise manualmente",false],["Pedir que además se radique físicamente para ser válida",false]],
+          ex:"Los canales virtuales habilitados también generan radicado y constancia de recibido de forma inmediata, con la misma validez que el físico.", fmt:"Constancia de recibido" },
+        radicacion:{ q:"¿Qué instrumento consolida este tipo de solicitudes para hacer seguimiento de sus términos?",
+          opts:[["Una planilla o sistema de control de PQRS, con radicado y fecha de vencimiento",true],["Un cuaderno de notas del funcionario",false],["Ningún control adicional al radicado",false]],
+          ex:"Además del radicado individual, las PQRS se consolidan en un control de términos, por su alto volumen y el riesgo de vencimientos.", fmt:"Planilla de control de PQRS" },
+        clasificacion:{ q:"¿En qué categoría de PQRS se clasifica este caso?",
+          opts:[["Queja, por inconformidad con la atención recibida",true],["Petición de información",false],["Sugerencia",false]],
+          ex:"Es una queja porque expresa inconformidad con la conducta o el servicio prestado, distinta de una solicitud de información o una sugerencia.", fmt:"TRD" },
+        distribucion:{ q:"¿A qué dependencias debe distribuirse esta queja?",
+          opts:[["Atención al Ciudadano, y en copia a Control Interno Disciplinario si hay conducta que revisar",true],["Solo al buzón de sugerencias",false],["Al proveedor de telefonía",false]],
+          ex:"Se resuelve desde el área de servicio al ciudadano; si compromete la conducta de un funcionario, se remite copia a la instancia disciplinaria.", fmt:"Hoja de ruta interna" },
+        tramite:{ q:"¿Cuál es el término general para resolver una queja como esta?",
+          opts:[["15 días hábiles",true],["3 días hábiles",false],["2 meses",false]],
+          ex:"Salvo norma especial, las quejas y reclamos se resuelven dentro del término general de 15 días hábiles del derecho de petición.", fmt:"Formato de control de términos" },
+        respuesta:{ q:"¿Qué debe contener la respuesta al usuario?",
+          opts:[["Pronunciamiento de fondo y las acciones tomadas, radicado y enviado por el canal indicado",true],["Un mensaje genérico de agradecimiento, sin resolver el fondo",false],["Ninguna respuesta si el usuario no insiste",false]],
+          ex:"Toda PQRS exige una respuesta de fondo, radicada, dentro del término, idealmente por el canal que el usuario prefiera.", fmt:"Oficio de salida" },
+        disposicion:{ q:"¿Qué disposición es típica para los expedientes de PQRS tras su tiempo de retención?",
+          opts:[["Selección: se conserva una muestra representativa y el resto se elimina",true],["Siempre conservación total, sin excepción",false],["Eliminación inmediata al día siguiente de responder",false]],
+          ex:"Por su alto volumen, muchas entidades definen para PQRS una disposición de selección tras el tiempo de retención, previa acta de comité.", fmt:"Acta de Comité de Archivo" }
+      }
+    },
+    { id:"c5", exp:"Exp. 2026-0180", tipo:"Memorando interno", canal:"Gestión documental interna",
+      remitente:"Funcionario — Andrés Cabrera (Subdirección Técnica)", asunto:"Solicitud de disfrute de vacaciones",
+      fecha:"21-08-2026", anexos:"Ninguno",
+      desc:"Un funcionario envía un memorando a Talento Humano solicitando el disfrute de un periodo de vacaciones.",
+      stages:{
+        recepcion:{ q:"El memorando llega por el sistema interno de gestión documental. ¿Requiere el mismo trato que la correspondencia externa?",
+          opts:[["No exactamente: se recibe y radica como comunicación interna, con consecutivo propio",true],["Sí, debe tramitarse como derecho de petición",false],["No, porque al ser interno no se radica",false]],
+          ex:"Las comunicaciones internas también se radican, pero en una serie y consecutivo propios, distintos al de correspondencia externa.", fmt:"Constancia de recibido" },
+        radicacion:{ q:"¿Qué debe registrar el radicado de este memorando?",
+          opts:[["Dependencia de origen, dependencia destino, consecutivo interno y fecha",true],["El número de cédula del jefe de personal",false],["El valor en pesos de las vacaciones",false]],
+          ex:"El radicado interno identifica el flujo entre dependencias, además del consecutivo y la fecha.", fmt:"Planilla radicadora interna" },
+        clasificacion:{ q:"¿Cómo se clasifica este memorando?",
+          opts:[["Comunicación interna — serie Gestión del Talento Humano",true],["Correspondencia externa recibida",false],["PQRS",false]],
+          ex:"Por su origen (un funcionario) y destino (una dependencia interna), pertenece a la serie de gestión de personal.", fmt:"TRD" },
+        distribucion:{ q:"¿A qué dependencia se dirige?",
+          opts:[["Talento Humano, competente para programar y aprobar vacaciones",true],["Contratos",false],["Archivo Central",false]],
+          ex:"Se enruta directamente a la dependencia que administra las novedades de personal.", fmt:"Hoja de ruta interna" },
+        tramite:{ q:"¿Qué determina el plazo de respuesta a este memorando?",
+          opts:[["El procedimiento y los tiempos internos de gestión humana, normalmente ágiles",true],["El mismo término legal de 15 días hábiles de las peticiones externas",false],["No tiene ningún plazo",false]],
+          ex:"Las comunicaciones internas se rigen por procedimientos y tiempos propios de la entidad, no por los términos legales de peticiones externas.", fmt:"Hoja de trámite interna" },
+        respuesta:{ q:"¿Qué formato usa Talento Humano para responder?",
+          opts:[["Memorando de respuesta, informando la aprobación y las fechas de disfrute",true],["Oficio externo",false],["Circular",false]],
+          ex:"Entre dependencias de una misma entidad se usa el memorando; el oficio es para terceros y la circular para comunicar algo a varios destinatarios a la vez.", fmt:"Memorando de salida" },
+        disposicion:{ q:"¿Dónde queda finalmente este memorando según la TRD?",
+          opts:[["En la historia laboral del funcionario, con conservación total mientras dura la relación laboral y años después",true],["Se elimina al finalizar el año",false],["No se archiva, es un trámite verbal",false]],
+          ex:"Los documentos de novedades de personal hacen parte de la historia laboral, que se conserva por disposición legal durante y después de la vinculación.", fmt:"FUID" }
+      }
+    },
+    { id:"c6", exp:"Exp. 2026-0195", tipo:"Factura de proveedor", canal:"Ventanilla física",
+      remitente:"Papelería Central Ltda.", asunto:"Cuenta de cobro por suministro de papelería — periodo julio",
+      fecha:"25-08-2026", anexos:"Factura y soportes, 3 folios",
+      desc:"Un proveedor entrega en ventanilla la factura de un suministro de papelería para trámite de pago.",
+      stages:{
+        recepcion:{ q:"¿Qué debe verificar recepción antes de radicar esta factura?",
+          opts:[["Que cumpla los requisitos legales (datos del proveedor, valor, concepto) y traiga sus soportes",true],["Que el proveedor pague por el trámite de radicación",false],["Nada, se radica sin ninguna revisión",false]],
+          ex:"No se audita el fondo del pago, pero sí se verifica que la factura traiga los datos y soportes mínimos antes de aceptarla.", fmt:"Constancia de recibido" },
+        radicacion:{ q:"Además del radicado general, ¿qué suele registrarse al radicar una factura?",
+          opts:[["Un registro adicional de 'cuentas por pagar' con la fecha, para el conteo de plazos de pago",true],["Ningún registro adicional",false],["La firma del gerente general de la entidad",false]],
+          ex:"Por sus efectos financieros, muchas entidades registran también la fecha de recepción para contar los plazos de pago, además del radicado ordinario.", fmt:"Sello de radicado" },
+        clasificacion:{ q:"¿Cómo se clasifica esta factura dentro de las series documentales?",
+          opts:[["Correspondencia externa — serie Gestión Financiera / Cuentas por Pagar",true],["Derecho de petición",false],["Comunicación interna",false]],
+          ex:"Es correspondencia externa vinculada al proceso financiero de la entidad, no una petición ni un documento interno.", fmt:"TRD" },
+        distribucion:{ q:"¿A qué dependencia se distribuye?",
+          opts:[["Área Financiera / Tesorería",true],["Comunicaciones",false],["Jurídica",false]],
+          ex:"Se enruta al área que gestiona los pagos a proveedores.", fmt:"Hoja de ruta interna" },
+        tramite:{ q:"¿Qué rige el plazo de trámite de esta factura, más que un término legal de respuesta?",
+          opts:[["Las condiciones de pago pactadas con el proveedor y el procedimiento interno de tesorería",true],["El término general de 15 días hábiles del derecho de petición",false],["El término perentorio de las tutelas",false]],
+          ex:"Una factura no se 'responde' como una petición: se tramita según las condiciones comerciales pactadas y el procedimiento financiero interno.", fmt:"Hoja de trámite interna" },
+        respuesta:{ q:"¿Qué constituye aquí la 'respuesta' formal del trámite?",
+          opts:[["El pago realizado y su comprobante de egreso, no una comunicación escrita",true],["Un oficio agradeciendo la factura",false],["Un memorando a comunicaciones",false]],
+          ex:"En los trámites financieros la 'respuesta' es la actuación misma —el pago y su soporte—, no una comunicación de respuesta como en una petición.", fmt:"Comprobante de egreso" },
+        disposicion:{ q:"¿Qué disposición final es típica para soportes contables como esta factura?",
+          opts:[["Eliminación, tras el tiempo de retención contable y legal, previa acta de Comité de Archivo",true],["Conservación total permanente",false],["Se destruyen de inmediato al pagarse",false]],
+          ex:"Los soportes contables tienen un tiempo de retención definido y luego se eliminan formalmente, siempre con acta de comité, nunca de inmediato.", fmt:"Acta de Comité de Archivo" }
+      }
+    }
+  ];
+
+  var STAGE_ORDER = STAGES.map(function(s){return s.key;});
+
+  var GLOSSARY = [
+    ["Planilla de Radicación de Correspondencia","Registro cronológico de cada comunicación recibida o enviada, con su número de radicado."],
+    ["Sello de Radicado","Sello húmedo o digital que estampa consecutivo, fecha, hora y folios sobre el documento."],
+    ["Formato Único de Correspondencia (FUC)","Formato estándar para registrar los datos de una comunicación oficial."],
+    ["Hoja de Ruta / Planilla de Distribución","Indica a qué dependencia se dirige una comunicación y deja constancia de su entrega interna."],
+    ["Formato de Traslado por Competencia","Se usa cuando el asunto no es competencia de la entidad y debe remitirse a la autoridad correspondiente."],
+    ["Formato de Control de Términos","Herramienta de seguimiento a los plazos de respuesta pendientes, para evitar vencimientos."],
+    ["Planilla de Correspondencia Enviada","Registro de las comunicaciones de salida y su constancia de envío."],
+    ["Tabla de Retención Documental (TRD)","Instrumento que define las series documentales, sus tiempos de retención y su disposición final."],
+    ["Formato Único de Inventario Documental (FUID)","Relación detallada de los documentos que se transfieren o disponen finalmente."],
+    ["Acta de Comité de Archivo","Documento que autoriza formalmente la eliminación o disposición de un conjunto documental."]
+  ];
+
+  /* ---------------- State ---------------- */
+  var STORE_KEY = "correspondencia-sim-v1";
+  var mem = {};
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return mem; }
+  }
+  function saveState(state){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch(e){ mem = state; }
+  }
+  var state = loadState();
+
+  function caseState(id){
+    if(!state[id]) state[id] = { answers:{} };
+    return state[id];
+  }
+  function currentStageIndex(cs){
+    for(var i=0;i<STAGE_ORDER.length;i++){
+      if(!(STAGE_ORDER[i] in cs.answers)) return i;
+    }
+    return STAGE_ORDER.length;
+  }
+  function caseScore(cs){
+    var n=0;
+    STAGE_ORDER.forEach(function(k){ if(cs.answers[k] && cs.answers[k].correct) n++; });
+    return n;
+  }
+
+  /* ---------------- Render: flow reference ---------------- */
+  var flowGrid = document.getElementById("flowGrid");
+  STAGES.forEach(function(st,i){
+    var det = document.createElement("details");
+    det.className = "flow-tab";
+    if(i===0) det.open = true;
+    var fmts = st.formats.map(function(f){return '<span class="fmt-chip">'+f+'</span>';}).join("");
+    det.innerHTML =
+      '<summary><span class="flow-num">'+(i+1)+'</span>'+icon(st.key)+'<span class="flow-title">'+st.title+'</span></summary>'+
+      '<div class="flow-body"><p>'+st.desc+'</p><div class="flow-formats">'+fmts+'</div></div>';
+    flowGrid.appendChild(det);
+  });
+
+  /* ---------------- Render: glossary ---------------- */
+  var glossaryList = document.getElementById("glossaryList");
+  GLOSSARY.forEach(function(pair){
+    var item = document.createElement("div");
+    item.className = "glossary-item";
+    item.innerHTML = '<dt>'+pair[0]+'</dt><dd>'+pair[1]+'</dd>';
+    glossaryList.appendChild(item);
+  });
+
+  /* ---------------- Render: ledger ---------------- */
+  function renderLedger(){
+    var casesDone=0, scoreTotal=0, started=false;
+    CASES.forEach(function(c){
+      var cs = caseState(c.id);
+      var idx = currentStageIndex(cs);
+      if(idx>0) started = true;
+      if(idx===STAGE_ORDER.length) casesDone++;
+      scoreTotal += caseScore(cs);
+    });
+    document.getElementById("ledgerCases").textContent = casesDone+" / "+CASES.length;
+    document.getElementById("ledgerScore").textContent = scoreTotal+" / "+(CASES.length*STAGE_ORDER.length);
+    document.getElementById("ledgerState").textContent = casesDone===CASES.length ? "Simulación cerrada" : (started ? "En curso" : "Sin iniciar");
+  }
+
+  /* ---------------- Render: case grid ---------------- */
+  var caseGrid = document.getElementById("caseGrid");
+  var workspace = document.getElementById("workspace");
+
+  function renderCaseGrid(){
+    caseGrid.innerHTML = "";
+    CASES.forEach(function(c){
+      var cs = caseState(c.id);
+      var idx = currentStageIndex(cs);
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "case-card";
+      card.setAttribute("data-exp", c.exp);
+      var statusText, statusState;
+      if(idx===0){ statusText="Sin iniciar"; statusState="new"; }
+      else if(idx===STAGE_ORDER.length){ statusText="Completado — "+caseScore(cs)+"/"+STAGE_ORDER.length; statusState="done"; }
+      else { statusText="En curso — etapa "+(idx+1)+"/"+STAGE_ORDER.length; statusState="progress"; }
+      card.innerHTML =
+        '<span class="case-type">'+c.tipo+'</span>'+
+        '<span class="case-asunto">'+c.asunto+'</span>'+
+        '<span class="case-remitente">'+c.remitente+'</span>'+
+        '<span class="case-status" data-state="'+statusState+'"><span>'+c.fecha+'</span><span>'+statusText+'</span></span>';
+      card.addEventListener("click", function(){ openCase(c.id); });
+      caseGrid.appendChild(card);
+    });
+  }
+
+  /* ---------------- Render: workspace ---------------- */
+  function openCase(id){
+    workspace.hidden = false;
+    caseGrid.hidden = true;
+    document.querySelector("#practice .section-head").hidden = true;
+    renderWorkspace(id);
+    workspace.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function closeCase(){
+    workspace.hidden = true;
+    caseGrid.hidden = false;
+    document.querySelector("#practice .section-head").hidden = false;
+    renderCaseGrid();
+    renderLedger();
+    document.getElementById("practice").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function renderWorkspace(id){
+    var c = CASES.filter(function(x){return x.id===id;})[0];
+    var cs = caseState(id);
+    var idx = currentStageIndex(cs);
+
+    var html = '<button class="back-link" type="button" id="backBtn">&larr; Volver a los expedientes</button>';
+
+    html += '<div class="facsimile"><div class="facsimile-head">'+
+      '<div><span class="facsimile-type">'+c.tipo+' &middot; '+c.canal+'</span>'+
+      '<div class="facsimile-asunto">'+c.asunto+'</div></div>'+
+      '<div class="facsimile-radicado">'+c.exp+'<br>'+c.fecha+'</div></div>'+
+      '<dl class="fields">'+
+        '<div class="field"><dt>Remitente</dt><dd>'+c.remitente+'</dd></div>'+
+        '<div class="field"><dt>Anexos</dt><dd>'+c.anexos+'</dd></div>'+
+      '</dl>'+
+      '<p class="facsimile-desc">'+c.desc+'</p></div>';
+
+    html += '<div class="stepper">';
+    STAGES.forEach(function(st, i){
+      var rowState, content;
+      if(i < idx){
+        var ans = cs.answers[st.key];
+        rowState = ans.correct ? "correct" : "incorrect";
+        content =
+          '<div class="stage-title">'+st.title+'</div>'+
+          '<div class="stage-fmt">Formato: '+ans.fmt+'</div>'+
+          '<p style="margin:8px 0 0;font-size:.9rem;color:var(--muted);">Tu respuesta: "'+ans.text+'" — '+(ans.correct?'correcta.':'no era la más adecuada.')+'</p>';
+      } else if(i === idx){
+        rowState = "current";
+        var s = st;
+        var caseStage = c.stages[st.key];
+        content =
+          '<div class="stage-title">'+st.title+'</div>'+
+          '<div class="stage-fmt">Formato de referencia: '+caseStage.fmt+'</div>'+
+          '<div class="question" data-stage="'+st.key+'">'+
+            '<p class="prompt">'+caseStage.q+'</p>'+
+            '<p class="hint">Selecciona una opción. Como en un radicado real, tu respuesta quedará registrada y no podrá modificarse.</p>'+
+            '<div class="options">'+
+              caseStage.opts.map(function(o,oi){
+                return '<button type="button" class="option" data-idx="'+oi+'"><span class="option-mark"></span><span>'+o[0]+'</span></button>';
+              }).join('')+
+            '</div>'+
+            '<div class="feedback-slot"></div>'+
+          '</div>';
+      } else {
+        rowState = "locked";
+        content = '<div class="stage-title">'+st.title+'</div><p class="locked-note">Bloqueada — completa la etapa anterior.</p>';
+      }
+      html += '<div class="stage-row" data-state="'+rowState+'">'+
+        '<div class="stage-rail"><div class="stage-node">'+(i+1)+'</div><div class="stage-connector"></div></div>'+
+        '<div class="stage-content">'+content+'</div></div>';
+    });
+    html += '</div>';
+
+    if(idx === STAGE_ORDER.length){
+      var score = caseScore(cs);
+      var msg;
+      if(score===STAGE_ORDER.length) msg="Radicación impecable: manejaste cada etapa del flujo con el formato y el criterio correctos.";
+      else if(score>=5) msg="Buen manejo del expediente. Revisa las etapas marcadas para afinar los criterios de radicación.";
+      else msg="Conviene repasar el flujo documental antes de continuar con el siguiente expediente.";
+      html += '<div class="summary-card">'+
+        '<span class="stamp '+(score===STAGE_ORDER.length?'ok':(score>=4?'ok':'no'))+'">Expediente cerrado</span>'+
+        '<div class="summary-score">'+score+' / '+STAGE_ORDER.length+'</div>'+
+        '<p class="summary-msg">'+msg+'</p>'+
+        '<div class="summary-actions">'+
+          '<button class="btn-secondary" type="button" id="retryBtn">Reintentar expediente</button>'+
+          '<button class="continue-btn" type="button" id="doneBtn">Volver a los expedientes</button>'+
+        '</div></div>';
+    }
+
+    workspace.innerHTML = html;
+
+    document.getElementById("backBtn").addEventListener("click", closeCase);
+    var retryBtn = document.getElementById("retryBtn");
+    if(retryBtn) retryBtn.addEventListener("click", function(){
+      state[id] = { answers:{} };
+      saveState(state);
+      renderWorkspace(id);
+    });
+    var doneBtn = document.getElementById("doneBtn");
+    if(doneBtn) doneBtn.addEventListener("click", closeCase);
+
+    if(idx < STAGE_ORDER.length){
+      var qEl = workspace.querySelector('.question[data-stage="'+STAGES[idx].key+'"]');
+      var caseStage = c.stages[STAGES[idx].key];
+      qEl.querySelectorAll(".option").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var oi = parseInt(btn.getAttribute("data-idx"),10);
+          var picked = caseStage.opts[oi];
+          qEl.querySelectorAll(".option").forEach(function(b){ b.disabled = true; });
+          btn.setAttribute("data-picked","true");
+
+          cs.answers[STAGES[idx].key] = { text: picked[0], correct: picked[1], fmt: caseStage.fmt };
+          saveState(state);
+
+          var slot = qEl.querySelector(".feedback-slot");
+          slot.innerHTML =
+            '<div class="feedback">'+
+              '<span class="stamp '+(picked[1]?'ok':'no')+'">'+(picked[1]?'Correcto':'Revisar')+'</span>'+
+              '<p class="explain">'+caseStage.ex+'</p>'+
+              '<span class="fmt-chip">Formato: '+caseStage.fmt+'</span><br>'+
+              '<button class="continue-btn" type="button" id="continueBtn">'+
+                (idx+1<STAGE_ORDER.length ? 'Continuar a la siguiente etapa &rarr;' : 'Ver resumen del expediente &rarr;')+
+              '</button>'+
+            '</div>';
+          document.getElementById("continueBtn").addEventListener("click", function(){
+            renderWorkspace(id);
+            renderLedger();
+          });
+          renderLedger();
+        });
+      });
+    }
+  }
+
+  /* ---------------- Reset ---------------- */
+  var resetBtn = document.getElementById("resetBtn");
+  var armed = false;
+  resetBtn.addEventListener("click", function(){
+    if(!armed){
+      armed = true;
+      resetBtn.setAttribute("data-armed","true");
+      resetBtn.textContent = "¿Seguro? Confirmar reinicio";
+      setTimeout(function(){
+        if(armed){
+          armed=false;
+          resetBtn.removeAttribute("data-armed");
+          resetBtn.textContent = "Reiniciar simulación";
+        }
+      }, 4000);
+      return;
+    }
+    state = {};
+    saveState(state);
+    armed=false;
+    resetBtn.removeAttribute("data-armed");
+    resetBtn.textContent = "Reiniciar simulación";
+    closeCase();
+  });
+
+  /* ---------------- Init ---------------- */
+  renderCaseGrid();
+  renderLedger();
+})();
+</script>

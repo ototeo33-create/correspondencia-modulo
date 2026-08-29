@@ -1,0 +1,118 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo de Correspondencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+  :root{
+    --bg:#EFEAD9;
+    --surface:#FBF8EE;
+    --surface-2:#F3EEDD;
+    --ink:#1E2A42;
+    --muted:#6B6650;
+    --kraft:#B9853F;
+    --kraft-strong:#8F6224;
+    --stamp-red:#A63A2E;
+    --stamp-green:#3C6E4A;
+    --line:#C9BE9C;
+    --shadow:rgba(30,42,66,0.16);
+    --font-display:'Zilla Slab',Georgia,'Iowan Old Style',serif;
+    --font-body:'Public Sans',-apple-system,'Segoe UI',system-ui,sans-serif;
+    --font-mono:'Courier Prime','Courier New',ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141A29; --surface:#1B2338; --surface-2:#212B44; --ink:#EDE7D5;
+      --muted:#A79F86; --kraft:#D9A659; --kraft-strong:#F0C27E;
+      --stamp-red:#E06B5C; --stamp-green:#6FBE8E; --line:#3A4360; --shadow:rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141A29; --surface:#1B2338; --surface-2:#212B44; --ink:#EDE7D5;
+    --muted:#A79F86; --kraft:#D9A659; --kraft-strong:#F0C27E;
+    --stamp-red:#E06B5C; --stamp-green:#6FBE8E; --line:#3A4360; --shadow:rgba(0,0,0,0.5);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 18px;
+  }
+  h1,h2{font-family:var(--font-display);text-wrap:balance;margin:0;}
+  .page{width:100%;max-width:520px;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center;}
+
+  .eyebrow{font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kraft-strong);}
+  h1{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:700;line-height:1.08;}
+  .lead{color:var(--muted);font-size:1rem;max-width:38ch;margin:0;}
+
+  .qr-card{
+    background:var(--surface);border:1px solid var(--line);padding:26px;width:100%;
+    display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;
+    box-shadow:0 14px 30px var(--shadow);
+  }
+  .qr-card::before{
+    content:"";position:absolute;inset:10px;border:1px dashed var(--line);pointer-events:none;
+  }
+  .qr-frame{
+    background:#FFFFFF;padding:14px;border:3px double var(--kraft);position:relative;z-index:1;
+  }
+  .qr-frame img{display:block;width:min(280px,60vw);height:auto;image-rendering:pixelated;}
+  .qr-url{
+    display:block;font-family:var(--font-mono);font-size:.85rem;color:var(--ink);word-break:break-all;
+    background:var(--bg);border:1px solid var(--line);padding:9px 12px;position:relative;z-index:1;
+    max-width:100%;text-decoration:none;
+  }
+  .qr-url:hover{border-color:var(--kraft);color:var(--kraft-strong);}
+  .qr-title{font-family:var(--font-display);font-weight:600;font-size:1.15rem;position:relative;z-index:1;}
+  .qr-stamp{
+    position:absolute;top:-14px;right:18px;z-index:2;
+    font-family:var(--font-mono);font-weight:700;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--stamp-green);border:2px double var(--stamp-green);background:var(--surface);
+    padding:4px 9px;transform:rotate(4deg);
+  }
+
+  .secondary{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);padding:18px;
+    display:flex;gap:16px;align-items:center;text-align:left;
+  }
+  .secondary .qr-frame{padding:8px;flex:none;}
+  .secondary .qr-frame img{width:88px;}
+  .secondary-body{flex:1;min-width:0;}
+  .secondary-body .sec-title{font-family:var(--font-display);font-weight:600;font-size:1rem;margin-bottom:4px;}
+  .secondary-body .sec-desc{color:var(--muted);font-size:.82rem;margin:0 0 6px;}
+  .secondary-body .sec-url{display:block;font-family:var(--font-mono);font-size:.72rem;color:var(--muted);word-break:break-all;text-decoration:none;}
+  .secondary-body .sec-url:hover{color:var(--kraft-strong);}
+
+  footer{color:var(--muted);font-size:.78rem;margin-top:4px;}
+</style>
+
+<div class="page">
+  <span class="eyebrow">Módulo de tramitar correspondencia</span>
+  <h1>Escanea para jugar</h1>
+  <p class="lead">Apunta la cámara del celular al código y entra directo a Radicado Express — no necesitas cuenta ni instalar nada.</p>
+
+  <div class="qr-card">
+    <span class="qr-stamp">Acceso directo</span>
+    <div class="qr-title">📮 Radicado Express</div>
+    <div class="qr-frame">
+      <img src="data:image/png;base64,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" alt="Código QR de Radicado Express">
+    </div>
+    <a class="qr-url" href="radicado-express.html">https://ototeo33-create.github.io/correspondencia-modulo/radicado-express.html</a>
+  </div>
+
+  <div class="secondary">
+    <div class="qr-frame">
+      <img src="data:image/png;base64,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yChAIqMAydfr9fqou2ue7VxeFTvXJp/2WRU710Q3fpLnOI0CJDIKkMgoQCKjAImMAiQyCpDIKEAiowCJjALM3cU0dcPMlKkbop7tXATtvJvoxhvApt7Rp+3ffsL7dRoFSGQUIJFRgERGARIZBUhkFCCRUYBERgESGQWYu4vp0zYwU5uQT9ui7Lxf6P2+36m/suLc+7ViAhjjn3qAREYBEhkFSGQUIJFRgERGARIZBUhkFODOFdPU/TNTG6ep1Qe/7/1uAPN39PusmADG+KceIJFRgERGARIZBUhkFCCRUYBERgESGQVI/ioPntre7LwFaOc+6v32MzfulG78Bs898/dQN859zk6jAImMAiQyCpDIKEAiowCJjAIkMgqQyChAIqMAd97FdKOd64sb7496vzXR1PLqxsXX98pvwV1MAGP8Uw+QyChAIqMAiYwCJDIKkMgoQCKjAImMAnzeXUznvN9dTOfuzJla19z4zM92fvvvt0T6PvZpOI0CJDIKkMgoQCKjAImMAiQyCpDIKEAiowCJjALMrZh23rez87aWG2+2KT5tx7JzTXTOud+rn5XdeOY0CpDIKEAiowCJjAIkMgqQyChAIqMAiYwCJDIKsHXF9GxqT3LjXujcImhqMbJzS7bzbrFP20d9r/yNfeY0CpDIKEAiowCJjAIkMgqQyChAIqMAMgowx2kU4M4V043O7UlufOYbl2bnPqvyulObrnN7oe+hZ576rXMaBUhkFCCRUYBERgESGQVIZBQgkVGAREYBEhkFSKyY/jbnNjBTe5Jzj322806kG3doU785Px92L5nTKEAiowCJjAIkMgqQyChAIqMAiYwCJDIKkMgowJ0rpnM7hynnNhLldW/8jm7c7Zx77I33ZX2v/CTPcRoFSGQUIJFRgERGARIZBUhkFCCRUYBERgESGQXYumK68UadnTulZzt3HVOfxvv91j278Uas77f7nXQaBUhkFCCRUYBERgESGQVIZBQgkVGAREYBEhkFSL5er1d7BoCP5jQKkMgoQCKjAImMAiQyCpDIKEAiowCJjAIkMgqQyChAIqMAiYwCJDIKkMgoQCKjAImMAiQyCpDIKEAiowC/iv8DRTS0Yg9ycycAAAAASUVORK5CYII=" alt="Código QR de Oficina de Correspondencia">
+    </div>
+    <div class="secondary-body">
+      <div class="sec-title">🗂️ Oficina de Correspondencia</div>
+      <p class="sec-desc">Simulación del flujo documental completo, expediente por expediente.</p>
+      <a class="sec-url" href="oficina-correspondencia.html">https://ototeo33-create.github.io/correspondencia-modulo/oficina-correspondencia.html</a>
+    </div>
+  </div>
+
+  <footer>El progreso y el puntaje se guardan en el navegador de cada estudiante.</footer>
+</div>
